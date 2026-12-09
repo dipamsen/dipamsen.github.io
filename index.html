@@ -3,37 +3,157 @@ layout: default
 title: Home
 ---
 
-<section
-  class="mb-32 flex flex-col items-center justify-center text-center"
-  id="about"
->
-  <div class="mb-8">
-    <img src="/ds.png" alt="Dipam Sen" class="w-36 h-36 rounded-full" />
+<section class="home-hero">
+  <div>
+    <h1 class="home-title">Dipam Sen</h1>
+    <p class="home-subtitle">third year CS undergraduate, IIT Kharagpur</p>
+    <p class="home-bio">
+      I like learning about and building cool stuff. I am mainly interested in understanding how low-level systems work. I also play CTFs and know a thing or two about the web.
+    </p>
+    <div class="home-actions">
+      <a
+        class="btn"
+        href="https://github.com/dipamsen"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+        GitHub
+      </a>
+      <a class="btn" href="/cv.pdf">
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        Resume
+      </a>
+    </div>
   </div>
-  <h1
-    class="text-4xl md:text-6xl font-bold mb-4 text-black dark:text-white"
-  >
-    Dipam Sen
-  </h1>
-  <p
-    class="text-lg md:text-xl text-gray-600 dark:text-gray-400 leading-relaxed mt-4 mb-8 max-w-2xl font-medium"
-  >
-    second year CS undergraduate, IIT Kharagpur
-  </p>
-  <div class="flex flex-wrap gap-4 justify-center">
+  <img src="/ds.png" alt="Dipam Sen" class="home-avatar" />
+</section>
+
+<section class="home-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Projects</h2>
+      <p class="section-desc">some of the things I have worked on recently</p>
+    </div>
+    <a href="/projects" class="section-more">all projects &rarr;</a>
+  </div>
+  <div class="home-grid">
+    {% for project in site.data.projects limit:2 %}
     <a
-      class="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-100 dark:bg-white/5 rounded-md text-sm font-medium text-gray-900 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-white/10 hover:text-primary dark:hover:text-primary transition-colors"
-      href="https://github.com/dipamsen"
+      href="{% if project.url %}{{ project.url }}{% else %}{{ project.source }}{% endif %}"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="home-card"
     >
-      <span class="material-symbols-outlined text-[20px]">code</span>
-      GitHub
+      <div class="home-card-title">{{ project.title }}</div>
+      <p class="home-card-desc">{{ project.description }}</p>
     </a>
-    <a
-      class="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-100 dark:bg-white/5 rounded-md text-sm font-medium text-gray-900 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-white/10 hover:text-primary dark:hover:text-primary transition-colors"
-      href="/cv.pdf"
-    >
-      <span class="material-symbols-outlined text-[20px]">description</span>
-      Resume
-    </a>
+    {% endfor %}
   </div>
 </section>
+
+<section class="home-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Notebook</h2>
+      <p class="section-desc">blog posts on programming, math, and more</p>
+    </div>
+    <a href="/notebook" class="section-more">all posts &rarr;</a>
+  </div>
+  <div class="post-list" id="recent-posts-list" hidden></div>
+</section>
+
+<section class="home-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Notes Archive</h2>
+      <p class="section-desc">course notes, lab writeups, and study material</p>
+    </div>
+    <a href="/archive" class="section-more">browse all &rarr;</a>
+  </div>
+</section>
+
+<script>
+  (async function () {
+    var list = document.getElementById("recent-posts-list");
+    if (!list) return;
+
+    var isLocal =
+      location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    var base = isLocal ? "https://dipamsen.github.io/notebook" : "/notebook";
+
+    try {
+      var res = await fetch(base + "/pages.json");
+      if (!res.ok) return;
+      var posts = await res.json();
+      var recent = posts
+        .filter(function (p) {
+          return !p.hidden;
+        })
+        .reverse()
+        .slice(0, 3);
+
+      if (!recent.length) return;
+
+      var fmt = new Intl.DateTimeFormat("en-US", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+
+      recent.forEach(function (post) {
+        var isPdfOnly = post.pdf && post.html === false;
+        var a = document.createElement("a");
+        a.className = "post-row";
+        a.href = isPdfOnly
+          ? base + "/page/" + post.path + ".pdf"
+          : base + "/page/" + post.path;
+
+        var title = document.createElement("span");
+        title.className = "post-title";
+        title.textContent = post.title;
+
+        var time = document.createElement("time");
+        time.className = "post-date";
+        time.dateTime = post.date;
+        time.textContent = fmt.format(new Date(post.date + "T00:00:00"));
+
+        a.appendChild(title);
+        a.appendChild(time);
+        list.appendChild(a);
+      });
+
+      list.hidden = false;
+    } catch (e) {
+      // Leave list hidden if /notebook/pages.json is unavailable.
+    }
+  })();
+</script>
